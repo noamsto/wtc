@@ -2,8 +2,11 @@ package git
 
 import (
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/noamsto/wt/internal/gh"
 )
 
 // ParseBranchList parses output from `git branch --merged` into a set of branch names.
@@ -51,9 +54,10 @@ func DetectStale(repoRoot, defaultBranch string, worktrees []Worktree) {
 }
 
 // DetectStaleGh checks unchecked worktrees against GitHub PRs for squash-merges.
+// It queries forged when installed, else gh.
 func DetectStaleGh(repoRoot string, worktrees []Worktree) {
-	ghPath, err := exec.LookPath("gh")
-	if err != nil {
+	ghPath, ok := gh.Binary()
+	if !ok {
 		return
 	}
 
@@ -82,7 +86,7 @@ func DetectStaleGh(repoRoot string, worktrees []Worktree) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			cmd := exec.Command(ghPath, "pr", "list", //nolint:gosec // fixed gh (from LookPath) binary; the branch name is a discrete argv element, not shell-interpreted
+			cmd := exec.Command(ghPath, "pr", "list", //nolint:gosec // forged or gh binary (from LookPath via gh.Binary); the branch name is a discrete argv element, not shell-interpreted
 				"--head", worktrees[i].Branch,
 				"--state", "merged",
 				"--json", "number",
@@ -94,7 +98,7 @@ func DetectStaleGh(repoRoot string, worktrees []Worktree) {
 				return
 			}
 			prNum := strings.TrimSpace(string(out))
-			if prNum != "" {
+			if _, convErr := strconv.Atoi(prNum); convErr == nil {
 				mu.Lock()
 				results = append(results, result{index: i, prNum: prNum})
 				mu.Unlock()
