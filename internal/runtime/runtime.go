@@ -3,6 +3,8 @@ package runtime
 import (
 	"os"
 	"os/exec"
+
+	"github.com/noamsto/wt/internal/gh"
 )
 
 // Runtime holds which optional tools are available.
@@ -18,11 +20,10 @@ type Runtime struct {
 // Detect probes the environment for available tools.
 func Detect() Runtime {
 	_, hasTmux := exec.LookPath("tmux")
-	_, hasGh := exec.LookPath("gh")
 
 	return Runtime{
 		HasTmux: hasTmux == nil,
-		HasGh:   hasGh == nil,
+		HasGh:   gh.Available(),
 		InTmux:  os.Getenv("TMUX") != "",
 	}
 }
