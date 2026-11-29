@@ -2,6 +2,7 @@ package git
 
 import (
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -97,7 +98,8 @@ func DetectStaleGh(repoRoot string, worktrees []Worktree) {
 				return
 			}
 			prNum := strings.TrimSpace(string(out))
-			if prNum != "" {
+			// forged prints the literal null for no match; gh prints nothing.
+			if _, convErr := strconv.Atoi(prNum); convErr == nil {
 				mu.Lock()
 				results = append(results, result{index: i, prNum: prNum})
 				mu.Unlock()

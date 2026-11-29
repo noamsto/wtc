@@ -77,4 +77,16 @@ func TestDetectStaleGh(t *testing.T) {
 			t.Errorf("StaleReason = %q; want empty", got)
 		}
 	})
+
+	t.Run("forged no-match null is not a PR", func(t *testing.T) {
+		if got := run(t, map[string]string{"forged": "null"}); got != "" {
+			t.Errorf("StaleReason = %q; want empty", got)
+		}
+	})
+
+	t.Run("gh no-match empty is not a PR", func(t *testing.T) {
+		if got := run(t, map[string]string{"gh": ""}); got != "" {
+			t.Errorf("StaleReason = %q; want empty", got)
+		}
+	})
 }

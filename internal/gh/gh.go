@@ -6,8 +6,8 @@ import "os/exec"
 var lookPath = exec.LookPath
 
 // Binary returns the PR-state CLI to query: forged (the local cache daemon)
-// when installed, else gh. forged serves the `gh pr list` subset it supports
-// and execs the real gh otherwise, so the argv is the same either way.
+// when installed, else gh. Callers must treat output as a PR number only when
+// it parses as one: forged prints `null` where gh prints nothing.
 func Binary() (string, bool) {
 	for _, name := range []string{"forged", "gh"} {
 		if path, err := lookPath(name); err == nil {
