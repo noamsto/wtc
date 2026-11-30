@@ -53,6 +53,8 @@ func DetectStale(repoRoot, defaultBranch string, worktrees []Worktree) {
 	}
 }
 
+const maxConcurrentPRLookups = 8
+
 // DetectStaleGh checks unchecked worktrees against GitHub PRs for squash-merges.
 // It queries forged when installed, else gh.
 func DetectStaleGh(repoRoot string, worktrees []Worktree) {
@@ -82,10 +84,13 @@ func DetectStaleGh(repoRoot string, worktrees []Worktree) {
 		wg      sync.WaitGroup
 	)
 
+	sem := make(chan struct{}, maxConcurrentPRLookups)
 	for _, idx := range unchecked {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
 			cmd := exec.Command(ghPath, "pr", "list", //nolint:gosec // forged or gh binary (from LookPath via gh.Binary); the branch name is a discrete argv element, not shell-interpreted
 				"--head", worktrees[i].Branch,
 				"--state", "merged",
