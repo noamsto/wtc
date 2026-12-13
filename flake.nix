@@ -35,7 +35,7 @@
           pname = "wtc";
           version = "0.1.0";
           src = ./.;
-          vendorHash = "sha256-+42gYYAC9WdEv22wwxmgAY+SUkqLXBhSnQ2JK0fXyHM=";
+          vendorHash = "sha256-9q0OoZe0s4irZLAS41w5rrQK8GUH9TPYE8liD/86kmM=";
           ldflags = ["-s" "-w"];
           subPackages = ["cmd/wtc"];
           meta = {
